@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lunar Guide">
+<meta name="theme-color" content="#3d1c10">
+<meta name="description" content="Your personal feminine lunar guide — cycle tracker, moon phases, pregnancy & AI companion.">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%233d1c10'/><text y='.9em' font-size='75' x='12'>🌙</text></svg>">
+<title>The Feminine Lunar Guide</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --rose: #c2856a; --rose-light: #f5e6dc; --rose-mid: #e8b89a;
+  --gold: #c9a85c; --gold-light: #f5eed8; --gold-mid: #e2c98a;
+  --earth: #8b6350; --earth-dark: #5c3d28; --cream: #fdf8f2;
+  --purple: #9b7fc4; --purple-light: #f0eafa; --purple-mid: #d4bfed;
+  --teal: #5aab8f; --teal-light: #e0f5ee; --teal-mid: #9fe0c8;
+  --red-soft: #e07070; --red-light: #fdeaea;
+  --text: #3d2b1f; --text-mid: #7a5c48; --text-light: #a8856c;
+  --bg: #fdf8f2; --bg-card: #ffffff;
+  --border: #e8d8cc;
+}
+body { font-family: 'Georgia', serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+h1,h2,h3,h4 { font-family: 'Georgia', serif; font-weight: normal; }
+
+
+/* LOGIN */
+#login-screen { position: fixed; inset: 0; background: #3d1c10; display: flex; align-items: center; justify-content: center; z-index: 9999; }
+#login-screen.hidden { display: none; }
+.login-box { background: #fdf8f2; border-radius: 20px; padding: 2.5rem 2rem; max-width: 380px; width: 90%; text-align: center; }
+.login-moon { font-size: 52px; display: block; margin-bottom: 0.75rem; }
+.login-box h2 { font-size: 22px; color: #3d1c10; margin-bottom: 0.4rem; }
+.login-box p { font-size: 13px; color: #a8856c; line-height: 1.6; margin-bottom: 1.5rem; }
+.login-box input[type=password] { width: 100%; padding: 12px 16px; border-radius: 10px; border: 1.5px solid #e8d8cc; background: #fff8f0; font-size: 15px; font-family: 'Georgia', serif; color: #3d2b1f; text-align: center; letter-spacing: 0.15em; margin-bottom: 1rem; outline: none; transition: border-color 0.2s; }
+.login-box input[type=password]:focus { border-color: #c2856a; }
+.login-box input[type=password]::placeholder { letter-spacing: 0.04em; color: #c4a48c; font-size: 13px; }
+.login-btn { width: 100%; padding: 12px; border-radius: 22px; border: none; background: #c2856a; color: #fff; font-size: 15px; font-family: 'Georgia', serif; cursor: pointer; transition: background 0.2s; margin-bottom: 0.75rem; }
+.login-btn:hover { background: #8b6350; }
+.login-error { font-size: 12px; color: #c05050; min-height: 18px; margin-top: -0.25rem; }
+.login-note { font-size: 11px; color: #c4a48c; margin-top: 1rem; line-height: 1.6; }
+
+/* PREGNANCY TRACKER */
+.preg-progress-wrap { background: #f0ece6; border-radius: 20px; height: 12px; overflow: hidden; margin-bottom: 6px; }
+.preg-progress-fill { height: 100%; border-radius: 20px; background: linear-gradient(90deg, var(--rose-mid), var(--rose)); transition: width 0.6s ease; }
+.preg-week-highlight { border: 2px solid var(--rose) !important; background: var(--rose-light) !important; color: var(--earth-dark) !important; font-weight: bold; }
+
+/* CHAT */
+.chat-msg { display: flex; gap: 10px; align-items: flex-start; }
+.chat-msg.user-msg { flex-direction: row-reverse; }
+.chat-avatar { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; background: var(--rose-light); border: 1px solid var(--rose-mid); }
+.chat-bubble { max-width: 85%; padding: 10px 14px; border-radius: 14px; font-size: 13px; line-height: 1.7; }
+.luna-bubble { background: var(--gold-light); border: 1px solid var(--gold-mid); color: var(--earth-dark); border-top-left-radius: 4px; }
+.user-bubble { background: var(--rose); color: #fff; border-top-right-radius: 4px; }
+.chat-typing { display: flex; gap: 4px; align-items: center; padding: 10px 14px; }
+.chat-typing span { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); animation: typing 1.2s infinite; }
+.chat-typing span:nth-child(2) { animation-delay: 0.2s; }
+.chat-typing span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes typing { 0%,60%,100%{opacity:0.3;transform:scale(0.8)} 30%{opacity:1;transform:scale(1)} }
+
+/* NAV */
+.app-nav { background: #3d1c10; padding: 0; position: sticky; top: 0; z-index: 100; }
+.app-nav ul { display: flex; list-style: none; max-width: 900px; margin: 0 auto; overflow-x: auto; }
+.app-nav ul li a { display: block; padding: 14px 20px; color: rgba(253,248,242,0.7); font-size: 14px; text-decoration: none; letter-spacing: 0.03em; white-space: nowrap; transition: color 0.2s, background 0.2s; }
+.app-nav ul li a:hover, .app-nav ul li a.active { color: #fdf8f2; background: rgba(201,168,92,0.2); }
+.app-nav ul li a.active { border-bottom: 2px solid var(--gold); }
+
+/* PAGES */
+.page { display: none; max-width: 900px; margin: 0 auto; padding: 2rem 1.5rem; }
+.page.active { display: block; }
+
+/* HERO */
+.hero { background: #3d1c10; border-radius: 18px; padding: 3rem 2rem; text-align: center; margin-bottom: 2rem; position: relative; overflow: hidden; }
+.hero::before { content: ''; position: absolute; top: -40px; right: -40px; width: 180px; height: 180px; border-radius: 50%; background: rgba(201,168,92,0.1); }
+.hero::after { content: ''; position: absolute; bottom: -30px; left: -30px; width: 120px; height: 120px; border-radius: 50%; background: rgba(201,168,92,0.08); }
+.hero-moon { font-size: 56px; display: block; margin-bottom: 0.75rem; }
+.hero h1 { font-size: 32px; color: #fdf8f2; letter-spacing: 0.04em; margin-bottom: 0.5rem; }
+.hero p { font-size: 15px; color: rgba(253,248,242,0.7); line-height: 1.7; max-width: 480px; margin: 0 auto; }
+
+/* CARDS */
+.card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem; margin-bottom: 1.25rem; }
+.card h3 { font-size: 18px; color: var(--earth-dark); margin-bottom: 1rem; }
+
+/* TABS */
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.tab { padding: 9px 20px; border-radius: 22px; border: 1.5px solid var(--rose-mid); background: transparent; font-size: 13px; color: var(--text-mid); cursor: pointer; font-family: 'Georgia', serif; transition: all 0.2s; }
+.tab:hover { background: var(--rose-light); }
+.tab.active { background: var(--rose); border-color: var(--rose); color: #fff; }
+
+/* PHASE CARDS */
+.phase-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 1.5rem; }
+.phase-card { background: var(--cream); border: 1.5px solid var(--rose-mid); border-radius: 14px; padding: 1.1rem; cursor: pointer; transition: all 0.2s; text-align: center; }
+.phase-card:hover { border-color: var(--rose); transform: translateY(-2px); }
+.phase-card.selected { border: 2px solid var(--rose); background: var(--rose-light); }
+.phase-icon { font-size: 30px; display: block; margin-bottom: 8px; }
+.phase-name { font-size: 14px; font-weight: bold; color: var(--earth-dark); margin-bottom: 3px; }
+.phase-days { font-size: 12px; color: var(--text-light); }
+
+/* PHASE DETAIL */
+.detail-card { background: var(--cream); border: 1px solid var(--gold-mid); border-radius: 14px; padding: 1.5rem; margin-bottom: 1rem; }
+.detail-card h3 { font-size: 18px; color: var(--earth-dark); margin-bottom: 1rem; display: flex; align-items: center; gap: 10px; }
+.pill-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 0.75rem; }
+.pill { padding: 5px 14px; border-radius: 20px; font-size: 12px; font-family: 'Georgia', serif; }
+.pill-rose { background: var(--rose-light); color: var(--earth); border: 1px solid var(--rose-mid); }
+.pill-gold { background: var(--gold-light); color: #7a5c10; border: 1px solid var(--gold-mid); }
+.pill-earth { background: #f0ece6; color: var(--earth-dark); border: 1px solid #d4bfaf; }
+.pill-teal { background: var(--teal-light); color: #0f5c40; border: 1px solid var(--teal-mid); }
+.pill-purple { background: var(--purple-light); color: #4a2880; border: 1px solid var(--purple-mid); }
+
+/* BANNERS */
+.banner { border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: 1rem; display: flex; gap: 12px; align-items: flex-start; }
+.banner-gold { background: var(--gold-light); border: 1px solid var(--gold-mid); }
+.banner-rose { background: var(--rose-light); border: 1px solid var(--rose-mid); }
+.banner-teal { background: var(--teal-light); border: 1px solid var(--teal-mid); }
+.banner-icon { font-size: 20px; flex-shrink: 0; }
+.banner-text { font-size: 13px; color: var(--text); line-height: 1.6; font-family: Georgia, serif; }
+.banner-text strong { color: var(--earth-dark); }
+.banner-text em { font-style: italic; }
+
+.divider { height: 1px; background: var(--rose-light); margin: 1rem 0; }
+.section-label { font-size: 12px; color: var(--text-light); margin-bottom: 6px; letter-spacing: 0.04em; text-transform: uppercase; }
+p.intro { font-size: 14px; color: var(--text-mid); line-height: 1.8; margin-bottom: 1.25rem; }
+
+/* MOON CARDS */
+.moon-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 1.5rem; }
+.moon-card { background: var(--cream); border: 1px solid var(--gold-mid); border-radius: 12px; padding: 1rem; text-align: center; cursor: pointer; transition: all 0.2s; }
+.moon-card:hover, .moon-card.selected { border-color: var(--gold); background: var(--gold-light); }
+.moon-icon { font-size: 32px; display: block; margin-bottom: 6px; }
+.moon-label { font-size: 13px; font-weight: bold; color: var(--earth-dark); margin-bottom: 2px; }
+.moon-sub { font-size: 11px; color: var(--text-light); }
+
+/* PREGNANCY */
+.trimester-label { font-size: 12px; color: var(--text-light); margin-bottom: 6px; letter-spacing: 0.04em; text-transform: uppercase; margin-top: 1rem; }
+.week-picker { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 0.5rem; }
+.week-btn { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--rose-mid); background: transparent; font-size: 12px; color: var(--text-mid); cursor: pointer; font-family: Georgia, serif; transition: all 0.15s; }
+.week-btn:hover { background: var(--rose-light); }
+.week-btn.active { background: var(--rose); border-color: var(--rose); color: #fff; font-weight: bold; }
+
+/* PHASE COLORS */
+.ph-menses { background: var(--red-light) !important; border-color: #f2b8b8 !important; }
+.ph-menses .phase-name-big { color: #7a2020; }
+.ph-menses .phase-desc { color: #a04040; }
+.ph-follicular { background: var(--teal-light) !important; border-color: var(--teal-mid) !important; }
+.ph-follicular .phase-name-big { color: #0f5c40; }
+.ph-fertile { background: #fff8e0 !important; border-color: #f0d878 !important; }
+.ph-fertile .phase-name-big { color: #7a5a00; }
+.ph-ovulation { background: var(--gold-light) !important; border-color: var(--gold-mid) !important; }
+.ph-ovulation .phase-name-big { color: #6b4200; }
+.ph-luteal { background: var(--purple-light) !important; border-color: var(--purple-mid) !important; }
+.ph-luteal .phase-name-big { color: #4a2880; }
+
+/* TRACKER */
+.setup-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem; margin-bottom: 1.25rem; }
+.field-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 0.85rem; }
+.field-label { font-size: 13px; color: var(--text-mid); min-width: 140px; }
+input[type=date], input[type=number], select { font-size: 13px; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--cream); color: var(--text); font-family: Georgia, serif; }
+.btn-primary { padding: 10px 26px; border-radius: 22px; border: none; background: var(--rose); color: #fff; font-size: 14px; cursor: pointer; font-family: Georgia, serif; transition: background 0.2s; }
+.btn-primary:hover { background: var(--earth); }
+.btn-outline { padding: 7px 16px; border-radius: 20px; border: 1.5px solid var(--rose-mid); background: transparent; color: var(--earth); font-size: 12px; cursor: pointer; font-family: Georgia, serif; }
+.btn-outline:hover { background: var(--rose-light); }
+
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 1.25rem; }
+.stat-card { background: var(--cream); border-radius: 12px; padding: 1rem; border: 1px solid var(--border); }
+.stat-label { font-size: 11px; color: var(--text-light); margin-bottom: 4px; letter-spacing: 0.03em; text-transform: uppercase; }
+.stat-value { font-size: 20px; color: var(--text); }
+.stat-sub { font-size: 11px; color: var(--text-light); margin-top: 2px; }
+
+.phase-banner { border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: 1rem; display: flex; gap: 12px; align-items: center; border: 1px solid; }
+.phase-icon-big { font-size: 28px; flex-shrink: 0; }
+.phase-name-big { font-size: 15px; font-weight: bold; }
+.phase-desc { font-size: 12px; margin-top: 2px; line-height: 1.5; }
+
+.nav-row { display: flex; align-items: center; gap: 8px; margin-bottom: 0.75rem; flex-wrap: wrap; }
+.nav-btn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border); background: var(--cream); color: var(--text); cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center; transition: background 0.15s; }
+.nav-btn:hover { background: var(--rose-light); }
+.month-label { font-size: 16px; font-weight: bold; flex: 1; color: var(--earth-dark); }
+
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 1rem; }
+.cal-header { text-align: center; font-size: 11px; color: var(--text-light); font-weight: bold; padding: 4px 0; letter-spacing: 0.04em; }
+.cal-day { border-radius: 8px; padding: 5px 3px; text-align: center; min-height: 48px; cursor: pointer; border: 1px solid transparent; transition: border-color 0.15s; }
+.cal-day:hover { border-color: var(--rose-mid); }
+.cal-day.empty { cursor: default; }
+.cal-day .dnum { font-size: 13px; font-weight: bold; color: var(--text); line-height: 1; }
+.cal-day.today .dnum { background: var(--rose); color: #fff; border-radius: 50%; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; margin: 0 auto; }
+.cal-day .dicon { font-size: 11px; margin-top: 2px; line-height: 1; }
+.cal-day .dlabel { font-size: 9px; margin-top: 1px; letter-spacing: 0.01em; }
+.cal-day.ph-c-menses { background: var(--red-light); } .cal-day.ph-c-menses .dnum { color: #7a2020; } .cal-day.ph-c-menses .dlabel { color: #a04040; }
+.cal-day.ph-c-follicular { background: var(--teal-light); } .cal-day.ph-c-follicular .dnum { color: #0f5c40; } .cal-day.ph-c-follicular .dlabel { color: #1a7a58; }
+.cal-day.ph-c-fertile { background: #fff8e0; } .cal-day.ph-c-fertile .dnum { color: #7a5a00; } .cal-day.ph-c-fertile .dlabel { color: #a07800; }
+.cal-day.ph-c-ovulation { background: var(--gold-light); } .cal-day.ph-c-ovulation .dnum { color: #6b4200; } .cal-day.ph-c-ovulation .dlabel { color: #8a5800; }
+.cal-day.ph-c-luteal { background: var(--purple-light); } .cal-day.ph-c-luteal .dnum { color: #4a2880; } .cal-day.ph-c-luteal .dlabel { color: #6b3ea0; }
+.cal-day.period-logged { outline: 2px solid var(--red-soft); }
+
+.legend { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1rem; }
+.leg-item { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-mid); }
+.leg-dot { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; border: 1px solid; }
+
+.day-detail { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 1.25rem; margin-bottom: 1rem; }
+.day-detail h4 { font-size: 15px; margin-bottom: 0.85rem; color: var(--earth-dark); }
+
+.log-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0.5rem; }
+.log-pill { padding: 4px 12px; border-radius: 14px; font-size: 12px; background: var(--red-light); color: #7a2020; border: 1px solid #f2b8b8; display: flex; align-items: center; gap: 5px; }
+.log-pill button { background: none; border: none; color: #c05050; cursor: pointer; font-size: 14px; padding: 0; line-height: 1; }
+
+.tip-list { list-style: none; }
+.tip-list li { font-size: 13px; color: var(--text-mid); padding: 4px 0; display: flex; gap: 8px; line-height: 1.5; }
+.tip-list li::before { content: '·'; color: var(--rose); font-size: 18px; line-height: 0.9; flex-shrink: 0; }
+
+footer { text-align: center; padding: 2.5rem 1rem 3rem; color: var(--text-light); font-size: 13px; line-height: 1.8; }
+footer strong { color: var(--earth); }
+
+@media (max-width: 600px) {
+  .hero { padding: 2rem 1rem; }
+  .hero h1 { font-size: 24px; }
+  .moon-grid { grid-template-columns: repeat(2, 1fr); }
+  .page { padding: 1.5rem 1rem; }
+  .app-nav ul li a { padding: 12px 14px; font-size: 13px; }
+}
+</style>
+</head>
+<body>
+
+
+
+<div id="login-screen">
+  <div class="login-box">
+    <span class="login-moon">🌙</span>
+    <h2>The Feminine Lunar Guide</h2>
+    <p>Enter your access code to unlock your personal lunar guide.</p>
+    <input type="password" id="login-input" placeholder="Enter your access code" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="login-btn" onclick="doLogin()">Enter →</button>
+    <div class="login-error" id="login-error"></div>
+    <div class="login-note">Your access code was provided after purchase.<br>Need help? Contact the seller on Etsy.</div>
+  </div>
+</div>
+
+<nav class="app-nav">
+  <ul>
+    <li><a href="#" class="active" onclick="showPage('home',this)">🌙 Home</a></li>
+    <li><a href="#" onclick="showPage('tracker',this)">📅 Cycle Tracker</a></li>
+    <li><a href="#" onclick="showPage('cycle',this)">🌸 Cycle Guide</a></li>
+    <li><a href="#" onclick="showPage('moon',this)">🌕 Moon Phases</a></li>
+    <li><a href="#" onclick="showPage('pregnancy',this)">🤰 Pregnancy</a></li>
+    <li><a href="#" onclick="showPage('chat',this)">✨ Ask Luna</a></li>
+  </ul>
+</nav>
+
+<!-- HOME -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <span class="hero-moon">🌙</span>
+    <h1>The Feminine Lunar Guide</h1>
+    <p>Your complete companion for understanding the sacred rhythms of your body — menstrual cycle, moon phases, and the journey of pregnancy.</p>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-bottom:2rem;">
+    <div class="card" style="cursor:pointer;text-align:center;border-color:var(--rose-mid);" onclick="showPage('tracker',document.querySelector('[onclick*=tracker]'))">
+      <div style="font-size:36px;margin-bottom:0.75rem;">📅</div>
+      <h3 style="font-size:16px;margin-bottom:0.5rem;">Cycle Tracker</h3>
+      <p style="font-size:13px;color:var(--text-light);line-height:1.6;">Log your period, see your phases, fertile window and ovulation — for 2026 & 2027.</p>
+    </div>
+    <div class="card" style="cursor:pointer;text-align:center;border-color:var(--teal-mid);" onclick="showPage('cycle',document.querySelector('[onclick*=\'cycle\']'))">
+      <div style="font-size:36px;margin-bottom:0.75rem;">🌸</div>
+      <h3 style="font-size:16px;margin-bottom:0.5rem;">Cycle Guide</h3>
+      <p style="font-size:13px;color:var(--text-light);line-height:1.6;">Understand your four inner seasons — body, emotions, rituals and nourishment.</p>
+    </div>
+    <div class="card" style="cursor:pointer;text-align:center;border-color:var(--gold-mid);" onclick="showPage('moon',document.querySelector('[onclick*=moon]'))">
+      <div style="font-size:36px;margin-bottom:0.75rem;">🌕</div>
+      <h3 style="font-size:16px;margin-bottom:0.5rem;">Moon Phases</h3>
+      <p style="font-size:13px;color:var(--text-light);line-height:1.6;">How the lunar cycle mirrors your inner world — rituals, energy, and body wisdom.</p>
+    </div>
+    <div class="card" style="cursor:pointer;text-align:center;border-color:var(--purple-mid);" onclick="showPage('pregnancy',document.querySelector('[onclick*=pregnancy]'))">
+      <div style="font-size:36px;margin-bottom:0.75rem;">🤰</div>
+      <h3 style="font-size:16px;margin-bottom:0.5rem;">Pregnancy Guide</h3>
+      <p style="font-size:13px;color:var(--text-light);line-height:1.6;">Week by week from 1 to 42 — body changes, lunar energy, and sacred care.</p>
+    </div>
+  </div>
+  <div class="banner banner-gold">
+    <div class="banner-icon">✨</div>
+    <div class="banner-text"><em>"Every woman carries the moon within her. Her body is not a problem to be solved — it is a wisdom to be heard."</em></div>
+  </div>
+</div>
+
+<!-- CYCLE TRACKER -->
+<div class="page" id="page-tracker">
+  <h2 style="font-size:22px;color:var(--earth-dark);margin-bottom:0.5rem;">My Cycle Tracker</h2>
+  <p class="intro">Enter the first day of your last period and your average cycle length. Your calendar will show every phase, fertile window and ovulation — for all of 2026 and 2027.</p>
+
+  <div class="setup-card" id="setup-card">
+    <h3 style="font-size:16px;color:var(--earth-dark);margin-bottom:1rem;">⚙️ Set up your cycle</h3>
+    <div class="field-row">
+      <span class="field-label">First day of last period</span>
+      <input type="date" id="last-period" min="2025-01-01" max="2027-12-31">
+    </div>
+    <div class="field-row">
+      <span class="field-label">Cycle length (days)</span>
+      <input type="number" id="cycle-length" value="28" min="21" max="40" style="width:75px">
+      <span style="font-size:12px;color:var(--text-light);">typically 21–35 days</span>
+    </div>
+    <div class="field-row">
+      <span class="field-label">Period duration (days)</span>
+      <input type="number" id="period-duration" value="5" min="2" max="10" style="width:75px">
+    </div>
+    <div style="margin-top:1rem;">
+      <button class="btn-primary" onclick="setupCycle()">Calculate my cycle →</button>
+    </div>
+  </div>
+
+  <div id="tracker-main" style="display:none;">
+    <div class="stats-grid" id="stats-grid"></div>
+    <div id="today-banner"></div>
+
+    <div class="nav-row">
+      <button class="nav-btn" onclick="changeMonth(-1)">&#8249;</button>
+      <span class="month-label" id="month-label"></span>
+      <button class="nav-btn" onclick="changeMonth(1)">&#8250;</button>
+      <select id="year-select" onchange="changeYear(this.value)">
+        <option value="2026">2026</option>
+        <option value="2027">2027</option>
+      </select>
+      <select id="month-select" onchange="changeMonthDirect(this.value)"></select>
+      <button class="btn-outline" onclick="goToday()">Today</button>
+      <button class="btn-outline" onclick="toggleSetup()">✏️ Edit</button>
+    </div>
+
+    <div class="legend">
+      <div class="leg-item"><div class="leg-dot" style="background:var(--red-light);border-color:#f2b8b8;"></div>Menstruation</div>
+      <div class="leg-item"><div class="leg-dot" style="background:var(--teal-light);border-color:var(--teal-mid);"></div>Follicular</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#fff8e0;border-color:#f0d878;"></div>Fertile window</div>
+      <div class="leg-item"><div class="leg-dot" style="background:var(--gold-light);border-color:var(--gold-mid);"></div>Ovulation</div>
+      <div class="leg-item"><div class="leg-dot" style="background:var(--purple-light);border-color:var(--purple-mid);"></div>Luteal</div>
+    </div>
+
+    <div class="cal-grid" id="calendar"></div>
+    <div id="day-detail-section" style="display:none;" class="day-detail"></div>
+
+    <div id="log-section" style="display:none;">
+      <p style="font-size:13px;color:var(--text-light);margin-bottom:6px;">🔴 Logged period starts</p>
+      <div class="log-list" id="log-list"></div>
+    </div>
+
+    <div id="phase-tips" style="margin-top:1.25rem;"></div>
+  </div>
+</div>
+
+<!-- CYCLE GUIDE -->
+<div class="page" id="page-cycle">
+  <h2 style="font-size:22px;color:var(--earth-dark);margin-bottom:0.5rem;">The Four Inner Seasons</h2>
+  <p class="intro">Your menstrual cycle is a living map of inner seasons. Each phase brings unique energy, gifts, and wisdom. Select a phase to explore it deeply.</p>
+  <div class="phase-grid" id="cycle-phase-grid"></div>
+  <div id="cycle-phase-detail"></div>
+</div>
+
+<!-- MOON PHASES -->
+<div class="page" id="page-moon">
+  <h2 style="font-size:22px;color:var(--earth-dark);margin-bottom:0.5rem;">The Lunar Mirror</h2>
+  <p class="intro">The moon's phases mirror the feminine cycle — not as a rule, but as a resonance. Many women notice their bodies and emotions dancing in tune with the sky. Select a moon phase to explore its wisdom.</p>
+  <div class="moon-grid" id="moon-grid"></div>
+  <div id="moon-detail"></div>
+</div>
+
+<!-- PREGNANCY -->
+<div class="page" id="page-pregnancy">
+  <h2 style="font-size:22px;color:var(--earth-dark);margin-bottom:0.5rem;">The Sacred Journey — Week by Week</h2>
+  <p class="intro">Pregnancy is one of the most powerful lunar journeys a woman can experience. Track your weeks, follow your baby's growth, and discover how each phase of the moon reflects your inner journey.</p>
+
+  <!-- PREGNANCY TRACKER -->
+  <div class="card" id="preg-setup-card">
+    <h3 style="font-size:16px;color:var(--earth-dark);margin-bottom:1rem;">🌙 My Pregnancy Tracker</h3>
+    <div class="field-row">
+      <span class="field-label">First day of last period (LMP)</span>
+      <input type="date" id="preg-lmp" min="2025-01-01" max="2027-12-31">
+    </div>
+    <p style="font-size:12px;color:var(--text-light);margin:-0.25rem 0 1rem 0;">This is used to calculate your gestational age and due date.</p>
+    <button class="btn-primary" onclick="setupPregnancy()">Track my pregnancy →</button>
+  </div>
+
+  <div id="preg-tracker-main" style="display:none;">
+    <div class="stats-grid" id="preg-stats"></div>
+    <div id="preg-progress-bar" style="margin-bottom:1.25rem;"></div>
+    <div id="preg-moon-today" style="margin-bottom:1rem;"></div>
+    <button class="btn-outline" onclick="document.getElementById('preg-setup-card').style.display='block';document.getElementById('preg-tracker-main').style.display='none';" style="margin-bottom:1.25rem;">✏️ Edit dates</button>
+  </div>
+
+  <!-- WEEK GUIDE -->
+  <div style="margin-top:0.5rem;">
+    <h3 style="font-size:16px;color:var(--earth-dark);margin-bottom:0.75rem;">📖 Weekly Guide & Lunar Connection</h3>
+    <div class="trimester-label">First trimester · Weeks 1–13</div>
+    <div class="week-picker" id="wp1"></div>
+    <div class="trimester-label">Second trimester · Weeks 14–26</div>
+    <div class="week-picker" id="wp2"></div>
+    <div class="trimester-label">Third trimester · Weeks 27–42</div>
+    <div class="week-picker" id="wp3"></div>
+    <div id="pregnancy-detail" style="margin-top:1rem;"></div>
+  </div>
+</div>
+
+<!-- CHAT PAGE -->
+<div class="page" id="page-chat">
+  <h2 style="font-size:22px;color:var(--earth-dark);margin-bottom:0.5rem;">✨ Ask Luna</h2>
+  <p class="intro">Luna is your personal AI companion — knowledgeable in feminine health, menstrual cycles, pregnancy, and lunar wisdom. Ask her anything, any time.</p>
+
+  <div id="chat-box" style="background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:1.25rem;min-height:320px;max-height:480px;overflow-y:auto;margin-bottom:1rem;display:flex;flex-direction:column;gap:12px;">
+    <div class="chat-msg luna-msg">
+      <div class="chat-avatar">🌙</div>
+      <div class="chat-bubble luna-bubble">Hello, beautiful soul. I'm Luna — your guide through the sacred rhythms of your body and the sky. Ask me anything about your cycle, pregnancy, moon phases, or feminine wellbeing. I'm here for you. 🌸</div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:8px;align-items:flex-end;">
+    <textarea id="chat-input" placeholder="Ask Luna something... e.g. Why do I feel so tired during my luteal phase?" rows="2" style="flex:1;padding:10px 14px;border-radius:12px;border:1px solid var(--border);background:var(--cream);color:var(--text);font-family:'Georgia',serif;font-size:13px;resize:none;line-height:1.5;" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat();}"></textarea>
+    <button class="btn-primary" onclick="sendChat()" style="height:44px;padding:0 20px;">Send →</button>
+  </div>
+  <p style="font-size:11px;color:var(--text-light);margin-top:6px;">Press Enter to send · Shift+Enter for new line · Luna is an AI assistant, not a medical professional.</p>
+</div>
+
+<!-- DATA MANAGEMENT (shown on all pages via floating button) -->
+<div id="data-bar" style="position:fixed;bottom:16px;right:16px;z-index:500;display:flex;flex-direction:column;gap:6px;align-items:flex-end;">
+  <div id="data-menu" style="display:none;background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:1rem;box-shadow:0 4px 20px rgba(0,0,0,0.12);margin-bottom:4px;min-width:200px;">
+    <p style="font-size:13px;font-weight:bold;color:var(--earth-dark);margin-bottom:0.75rem;">💾 My Data</p>
+    <button class="btn-outline" style="width:100%;margin-bottom:6px;text-align:left;" onclick="exportData()">📤 Export my data</button>
+    <label class="btn-outline" style="width:100%;display:block;cursor:pointer;text-align:left;">
+      📥 Import my data
+      <input type="file" accept=".json" onchange="importData(event)" style="display:none;">
+    </label>
+    <div style="height:1px;background:var(--border);margin:8px 0;"></div>
+    <p style="font-size:11px;color:var(--text-light);line-height:1.6;">Your data is saved automatically in this browser. Export to use on another device.</p>
+  </div>
+  <button onclick="toggleDataMenu()" style="width:44px;height:44px;border-radius:50%;border:none;background:var(--rose);color:#fff;font-size:18px;cursor:pointer;box-shadow:0 2px 10px rgba(194,133,106,0.4);" title="Save / load my data">💾</button>
+</div>
+  <p><strong>The Feminine Lunar Guide</strong></p>
+  <p>A digital companion for women walking the path of self-knowledge.</p>
+  <p style="margin-top:0.5rem;font-size:12px;">This guide is for informational and educational purposes.<br>Always consult a healthcare provider for medical advice.</p>
+</footer>
+
+<script>
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const WDAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.app-nav a').forEach(a => a.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if (el) el.classList.add('active');
+  window.scrollTo(0,0);
+  return false;
+}
+
+/* ---- CYCLE GUIDE DATA ---- */
+const phases = [
+  { icon:'❄️', name:'Menstruation', sub:'Inner Winter · Days 1–5', hormone:'Estrogen & progesterone at lowest', energy:'Introspective, slow, deeply intuitive', body:['Uterine lining sheds','Body temperature drops slightly','Iron levels may decrease','Rest is physiologically necessary'], emotions:['Heightened sensitivity','Desire for solitude','Deep insight and clarity','Emotional release'], rituals:['Warm baths with magnesium salts','Gentle yoga or rest','Journaling and reflection','Reduce social commitments'], foods:['Iron-rich foods: lentils, spinach','Warming soups and broths','Dark chocolate for magnesium','Avoid caffeine and alcohol'], affirmation:'I honor my need for rest. In stillness, I find my deepest wisdom.' },
+  { icon:'🌱', name:'Follicular', sub:'Inner Spring · Days 6–13', hormone:'Estrogen rising steadily', energy:'Fresh, curious, motivated, optimistic', body:['Follicles mature in the ovaries','Cervical fluid begins to appear','Energy levels rise naturally','Brain sharpness and focus increase'], emotions:['Natural optimism returns','Openness to new ideas','Social ease and playfulness','Creative curiosity'], rituals:['Start new projects and plans','Try new movement or workout','Explore creative work','Nurture new social connections'], foods:['Fermented foods for gut support','Sprouts and fresh greens','Eggs and seeds for hormones','Light, nourishing proteins'], affirmation:'I bloom with possibility. Every new idea is a seed worth planting.' },
+  { icon:'☀️', name:'Ovulation', sub:'Inner Summer · Days 14–16', hormone:'Estrogen peaks · LH surge', energy:'Radiant, confident, magnetic, generous', body:['Egg released from the follicle','Cervical fluid becomes fertile and clear','Voice pitch rises slightly','Skin is at its most luminous'], emotions:['Peak confidence and self-expression','Desire for deep connection','Empathy and generosity expand','Feeling fully seen and alive'], rituals:['Important conversations and decisions','Presentations and performances','Intimate connections','Outdoor time and movement'], foods:['Zinc-rich: pumpkin seeds, shellfish','Antioxidant-rich berries','Anti-inflammatory foods','Light, fresh and vibrant meals'], affirmation:'I radiate life. I am seen, loved, and fully alive.' },
+  { icon:'🍂', name:'Luteal', sub:'Inner Autumn · Days 17–28', hormone:'Progesterone rises then falls', energy:'Discerning, detail-oriented, inward', body:['Progesterone prepares the uterus','Body temperature rises slightly','Breast tenderness is common','Appetite increases naturally'], emotions:['Heightened sensitivity to injustice','Deep need for authenticity','Inner critic becomes more active','Rich emotional depth and insight'], rituals:['Complete projects and declutter','Honest and meaningful conversations','Reduce stimulants: caffeine, sugar','Nesting, home care and rest'], foods:['Complex carbohydrates: oats, sweet potato','Calcium-rich foods for mood','B6 foods: bananas, chickpeas','Reduce sugar and processed salt'], affirmation:'I release what no longer serves me. I trust the wisdom of letting go.' }
+];
+
+/* ---- MOON DATA ---- */
+const moons = [
+  { icon:'🌑', name:'New Moon', sub:'The Threshold · Renewal', cycle:'Mirrors the menstrual phase — inward rest and intention-setting', energy:'Quiet, still, potent with new beginnings', themes:['Setting sacred intentions','Journaling and deep reflection','Seed planting — literal or symbolic','Rest and inner listening'], ritual:'Light a single candle. Write three intentions for the lunar month ahead. Seal them with one word that feels most true to your soul.', body:'Many women menstruate or feel most inward during the new moon. The body calls for warmth, rest, and quiet nourishment. Honor the dark.', affirmation:'In the dark, I find the seeds of everything I wish to become.' },
+  { icon:'🌓', name:'Waxing Moon', sub:'Rising Power · Growth', cycle:'Mirrors the follicular phase — energy builds, ideas take shape', energy:'Growing, curious, full of momentum', themes:['Taking inspired action','Beginning meaningful new projects','Learning, exploring, experimenting','Social engagement and connection'], ritual:'Write one bold action aligned with your new moon intention. Commit to taking it before the moon reaches fullness. Let the rising tide carry you.', body:'Energy levels naturally rise with the waxing moon. Exercise, creativity, and social connection feel rewarding and easeful during this phase.', affirmation:'I rise. With each new day, I grow more fully into who I am meant to be.' },
+  { icon:'🌕', name:'Full Moon', sub:'The Illumination · Peak energy', cycle:'Mirrors the ovulatory phase — peak energy, visibility, magnetism', energy:'Bright, expressive, emotionally heightened', themes:['Celebrating your progress','Sharing your gifts with the world','Deep and meaningful connection','Creative expression and visibility'], ritual:'Stand under the full moon if possible. Speak aloud one thing you are genuinely proud of. Let the moonlight witness all of you — the light and the shadow.', body:'Sleep may be lighter near the full moon. Emotions amplify and surface. Many women ovulate on or near the full moon, bringing heightened sensuality and radiant presence.', affirmation:'I am fully lit. I offer my light to the world without fear or apology.' },
+  { icon:'🌗', name:'Waning Moon', sub:'The Release · Letting go', cycle:'Mirrors the luteal phase — integration, discernment, release', energy:'Reflective, discerning, decluttering', themes:['Releasing what no longer serves you','Forgiveness and completion work','Honest inner reflection','Preparing space for the new'], ritual:'Write down one belief, pattern, or habit you wish to release this cycle. Burn it safely or tear it and let it go. Trust that what falls away makes space for what is meant for you.', body:'The body naturally slows down with the waning moon. Support this phase with rest, gentle movement, honest conversation, and deeply nourishing food.', affirmation:'I release with grace. What falls away makes space for what is truly meant for me.' }
+];
+
+/* ---- PREGNANCY DATA ---- */
+const pregData = {
+  1:  { icon:'🌱', title:'Weeks 1–2: Before It Begins', body:'Technically, these weeks count from your last period. Your body is preparing — hormones are shifting, the uterine lining renews, and a new cycle of life readies itself in the quiet dark.', moon:'New Moon energy — an invisible beginning, full of unseen potential.', tips:['Take folic acid: 400mcg daily','Avoid alcohol, smoking and raw fish','Begin prenatal vitamins if not already','Rest deeply and reduce stress where possible'] },
+  3:  { icon:'✨', title:'Weeks 3–4: Conception & Implantation', body:'The egg has been fertilized. The tiny blastocyst travels to the uterus and begins to implant. Your body whispers that something profound has shifted — even before any test confirms it.', moon:'The seed is planted. Trust what you cannot yet see or feel.', tips:['Light spotting (implantation bleeding) is normal','Avoid NSAIDs — use paracetamol if needed','Stay well hydrated throughout the day','Limit caffeine to under 200mg per day'] },
+  5:  { icon:'🌿', title:'Weeks 5–6: The First Heartbeat', body:"The embryo's heart begins to beat — a rhythm that will become the most beloved sound you will ever know. Morning sickness may begin as hCG surges through your system.", moon:'The first pulse of life — your body becomes a universe.', tips:['Ginger tea, crackers and small meals for nausea','Book your first prenatal appointment','Rest freely — fatigue at this stage is real and important','Allow yourself to feel the enormity of this'] },
+  7:  { icon:'💛', title:'Weeks 7–8: Tiny but Complex', body:"Arms, legs, and facial features begin forming. The embryo is the size of a raspberry. Hormonal surges may feel overwhelming — they are a sign of healthy, thriving growth.", moon:"Creation happens in the unseen. Trust your body's ancient wisdom.", tips:['Prenatal yoga can ease nausea and mood','Avoid raw fish, unpasteurized foods and deli meats','Share your news with a trusted and loving person','Emotional support is as vital as physical care right now'] },
+  9:  { icon:'🍃', title:'Weeks 9–10: Officially a Fetus', body:"The embryo becomes a fetus. All major organs are formed. Your uterus has doubled in size. You may not look pregnant yet, but you are undergoing one of the most profound transformations of your life.", moon:'The roots deepen quietly before the tree is visible to the world.', tips:['Your first trimester screening is approaching','Eat iron-rich foods to prevent anemia','Talk to your baby — it matters more than you know','Begin sleeping on your side when comfortable'] },
+  11: { icon:'🌸', title:'Weeks 11–12: End of the First Trimester', body:"Your baby can now make small movements. Fingernails are forming. The risk of miscarriage drops significantly. Many women begin to share their news — and exhale for the first time.", moon:'The seed breaks through the soil. A new and visible season begins.', tips:['NIPT or nuchal translucency scan is scheduled now','Energy may begin returning — receive it gratefully','Share your news when and how feels right for you','Celebrate how far you and your body have come'] },
+  13: { icon:'🌺', title:'Week 13: Entering the Second Trimester', body:'Welcome to your inner summer. The "golden trimester" begins — nausea often eases, energy returns, and many women feel their most radiant. Baby is fully formed and growing steadily.', moon:'Full Moon phase begins — you step into your luminous season.', tips:['Begin maternity clothes as comfort requires','Gentle exercise: swimming, walking, prenatal yoga','Start a pregnancy journal — this time is precious','Enjoy and receive this renewed energy'] },
+  16: { icon:'☀️', title:'Weeks 14–16: Glowing Season', body:'The placenta is now fully in charge of nourishing your baby. Your baby can hear sounds — speak, sing, and play music. Many women experience increased vitality and emotional openness.', moon:'Your light is fully turned on. Shine without apology.', tips:['Begin bump photos if that feels meaningful','Prenatal massage is safe and deeply nourishing now','Kegel exercises daily — invest in your pelvic floor','Announce widely if you haven\'t yet — you are glowing'] },
+  18: { icon:'🌻', title:'Weeks 17–18: First Movements', body:"You may begin to feel your baby's first flutters — like butterflies, or bubbles gently rising, or the softest knock from within. This is one of the most quietly magical moments of a woman's life.", moon:'Life announces itself. You are no longer alone in your body.', tips:['Note the date of your first felt movement','Your anatomy scan is approaching — an important milestone','Sleep with a pregnancy pillow for hip and back support','Share these moments — they pass more quickly than you know'] },
+  20: { icon:'💫', title:'Week 20: The Sacred Halfway Point', body:'A profound milestone. The anatomy scan reveals your baby in extraordinary detail — and possibly the sex if you wish to know. Regular kicks may begin — the most magical language between you.', moon:'The full moon holds — you are seen, full, luminous, and deeply alive.', tips:['Schedule your anatomy scan this week','Begin a kick-count journal after 24 weeks','Tour your birth facility or hospital if not yet done','Write a letter to your baby about this moment'] },
+  22: { icon:'🌙', title:'Weeks 21–22: Growing Strong Together', body:'Your baby now has a regular sleep-wake cycle. They can taste the flavors in your food, hear music and your voice, and respond to your gentle touch through the belly. Your bond is already real and deep.', moon:'The relationship has begun. You are already known to each other.', tips:['Sing or read aloud to your baby — they are listening','Stay very well hydrated as blood volume is high','Watch for signs of gestational diabetes','Rest freely between activities — you are doing sacred work'] },
+  24: { icon:'🌙', title:'Week 24: The Viability Milestone', body:"Your baby has reached viability — a profound and emotional threshold. They can now survive outside the womb with support. Their face is fully formed and they respond with recognition to your voice.", moon:'You carry a whole world within you. Honor that weight.', tips:['Glucose screening test is coming up','Stretch marks may appear — oil generously and practice self-compassion','Sleep quality may begin shifting — rest when you can','Begin thinking and writing about your birth preferences'] },
+  26: { icon:'🍀', title:'Weeks 25–26: Almost Third Trimester', body:"Your baby's eyes open for the very first time. Lungs are maturing rapidly. You may begin to feel Braxton Hicks contractions — your uterus rehearsing for the great event ahead.", moon:'The body practices what the soul already knows how to do.', tips:['Learn to distinguish Braxton Hicks from real contractions','Check your iron levels with your provider','Begin researching birth preferences and support options','Nesting instinct may arrive — welcome it warmly'] },
+  27: { icon:'🍂', title:'Week 27: The Third Trimester Begins', body:"Your inner autumn arrives. The final and most grounding season of preparation. Your baby gains weight rapidly. Your body is magnificent — and increasingly in need of rest and devoted care.", moon:'Waning moon energy — release, prepare, and soften into surrender.', tips:['Begin childbirth education classes if not yet started','Install the car seat and prepare your home','Start building your birth bag in stages','Accept all help offered — it is not weakness, it is wisdom'] },
+  30: { icon:'🌰', title:'Weeks 28–30: Deep Nesting', body:"Baby is practicing breathing movements and gaining crucial fat and brain development. Your body grows heavier and your dreams may grow vivid. Your intuition is heightened in this season — trust it.", moon:'The forest before winter — rich, full, and quietly ready.', tips:['Know the signs of preterm labor clearly','Reduce long travel and standing for extended periods','Pelvic floor physiotherapy is deeply valuable now','Begin freezing meals for the postpartum season'] },
+  32: { icon:'🕯️', title:'Weeks 31–32: The Final Stretch Begins', body:"Baby's movements may feel different now — less sharp kicks, more rolls and nudges as space becomes precious. Every sensation is communication. You and your baby are in constant, loving dialogue.", moon:'Deep listening. The language of the body is ancient and wise.', tips:['Kick counts: 10 movements in 2 hours is reassuring','Sleep on your left side to support circulation','Prepare your complete postpartum support plan','Practice your birth affirmations daily — they work'] },
+  34: { icon:'🌿', title:'Weeks 33–34: Almost Ready', body:"Your baby's lungs are nearly mature. If born now, they would likely thrive with minimal support. Your body is completing the most extraordinary work it has ever done — honor every moment of this.", moon:'The work is nearly complete. Trust what has been so lovingly built.', tips:['Know your hospital route by heart','Your Group B Strep swab is approaching','Discuss all pain management options with your care provider','Rest — this is not laziness. This is essential preparation.'] },
+  36: { icon:'🌹', title:'Weeks 35–36: Full Term Approaching', body:"Your baby may drop into the pelvis — you can breathe more easily but feel new pressure below. Every week from here counts. Your body is an extraordinary vessel completing its final and sacred preparation.", moon:'The dark before the dawn. Trust the deep wisdom of this waiting.', tips:['Group B Strep swab happens this week','Know your hospital route and have your bag ready','Practice birth affirmations and breathing daily','Prepare emotionally for the enormous transformation ahead'] },
+  38: { icon:'🌾', title:'Weeks 37–38: Full Term', body:"Your baby is full term — completely ready to meet the world. Labor could begin any day now. The waiting itself is an initiation. Surrender is the greatest act of strength you will ever practice.", moon:'You stand at the edge of the known world. The next step transforms everything.', tips:['Stay active with gentle walking to encourage positioning','Know the signs of labor clearly and completely','Rest and receive devoted care from your loved ones','Trust your body — it has been preparing for this your entire life'] },
+  40: { icon:'🌟', title:'Weeks 39–40: The Threshold', body:'You stand at the most ancient and sacred threshold known to women. Birth is near — whether today or in a few days. Your body knows the way. Trust the wisdom written in your bones, and in every woman who came before you.', moon:'New Moon — the greatest new beginning of your life awaits.', tips:['Trust your body completely','Stay close to your support people and your calm','Rest gently and walk with intention','You are ready. You have always been ready.'] },
+  41: { icon:'🌊', title:'Week 41: Beyond the Due Date', body:"Due dates are estimates — your baby arrives when they are truly and physiologically ready. Post-term pregnancy is more common than many realize. This week asks for deep patience, deep trust, and profound self-compassion. You are not late. You are on your own sacred timeline.", moon:'The tide does not rush. It comes when the moon calls. Your birth will come when it is truly time.', tips:['Increased monitoring with your provider: NST and BPP scans','Stay hydrated, nourished, and gently active','Discuss induction options calmly and thoroughly with your provider','Trust your instincts completely — you know your body and your baby'] },
+  42: { icon:'🌒', title:'Week 42: The Deepest Waiting', body:"Week 42 is rare and powerful. You are still pregnant — still carrying life, still transforming with every breath. This is not a failure. This is the very edge of the known, where surrender and strength become the same sacred thing. Birth is coming. It always comes.", moon:'The darkest hour before the new moon rises. Your light is about to be born into the world.', tips:['Close monitoring is absolutely essential — follow your provider\'s guidance','Induction is typically recommended at or before 42 weeks for safety','Surround yourself only with calm, loving, and trusting support','Speak to your baby: I am here. I am ready. Come when you are ready.'] }
+};
+
+/* ---- TRACKER LOGIC ---- */
+let cycleData = { lastPeriod: null, cycleLen: 28, periodDur: 5, extraPeriods: [] };
+let viewYear = 2026, viewMonth = 0;
+
+const phaseInfo = {
+  menses:     { label:'Menstruation', icon:'🔴', cls:'ph-menses',     color:'#7a2020', fertility:'Not fertile',         tips:['Rest and warmth are essential','Iron-rich foods: lentils, spinach','Avoid caffeine and alcohol','Gentle yoga or walking only'], energy:'Low, introspective', mood:'Emotional release, desire for solitude' },
+  follicular: { label:'Follicular phase', icon:'🌱', cls:'ph-follicular', color:'#0f5c40', fertility:'Low (rising)',          tips:['Energy rising — begin new projects','Fermented foods and sprouts','Increase exercise gradually','Social and creative activities'], energy:'Building, curious', mood:'Optimistic, playful, open' },
+  fertile:    { label:'Fertile window', icon:'✨', cls:'ph-fertile',    color:'#7a5a00', fertility:'HIGH — pregnancy possible', tips:['Peak time to conceive if desired','Zinc-rich foods: pumpkin seeds','Stay hydrated and rested','Open communication — empathy peaks'], energy:'Rising to peak', mood:'Connected, warm, receptive' },
+  ovulation:  { label:'Ovulation', icon:'☀️', cls:'ph-ovulation',  color:'#6b4200', fertility:'PEAK fertility',         tips:['Highest fertility day of cycle','Antioxidant-rich berries and greens','High-energy movement and activity','Important conversations go well now'], energy:'Peak radiance', mood:'Confident, magnetic, generous' },
+  luteal:     { label:'Luteal phase', icon:'🍂', cls:'ph-luteal',     color:'#4a2880', fertility:'Low — not fertile',     tips:['Body needs more rest now','Complex carbs reduce PMS symptoms','Reduce caffeine and refined sugar','Finish projects, nest, slow down'], energy:'Inward, discerning', mood:'Sensitive, detail-oriented, deep' }
+};
+
+function daysBetween(d1, d2) { return Math.round((d2 - d1) / 86400000); }
+
+function getPhase(date) {
+  if (!cycleData.lastPeriod) return null;
+  let ref = new Date(cycleData.lastPeriod); ref.setHours(0,0,0,0);
+  const target = new Date(date); target.setHours(0,0,0,0);
+  let diff = daysBetween(ref, target);
+  if (diff < 0) { const cb = Math.ceil(Math.abs(diff) / cycleData.cycleLen); ref = new Date(ref.getTime() - cb * cycleData.cycleLen * 86400000); diff = daysBetween(ref, target); }
+  const d = ((diff % cycleData.cycleLen) + cycleData.cycleLen) % cycleData.cycleLen;
+  const ov = Math.round(cycleData.cycleLen - 14);
+  if (d < cycleData.periodDur) return 'menses';
+  if (d === ov) return 'ovulation';
+  if (d >= ov - 5 && d < ov) return 'fertile';
+  if (d < ov - 5) return 'follicular';
+  return 'luteal';
+}
+
+function getDayInCycle(date) {
+  if (!cycleData.lastPeriod) return null;
+  let ref = new Date(cycleData.lastPeriod); ref.setHours(0,0,0,0);
+  const target = new Date(date); target.setHours(0,0,0,0);
+  let diff = daysBetween(ref, target);
+  if (diff < 0) { const cb = Math.ceil(Math.abs(diff) / cycleData.cycleLen); ref = new Date(ref.getTime() - cb * cycleData.cycleLen * 86400000); diff = daysBetween(ref, target); }
+  return ((diff % cycleData.cycleLen) + cycleData.cycleLen) % cycleData.cycleLen + 1;
+}
+
+function setupCycle() {
+  const lp = document.getElementById('last-period').value;
+  if (!lp) { alert('Please enter the first day of your last period.'); return; }
+  cycleData.lastPeriod = new Date(lp); cycleData.lastPeriod.setHours(0,0,0,0);
+  cycleData.cycleLen = parseInt(document.getElementById('cycle-length').value) || 28;
+  cycleData.periodDur = parseInt(document.getElementById('period-duration').value) || 5;
+  const d = cycleData.lastPeriod;
+  viewYear = Math.min(2027, Math.max(2026, d.getFullYear()));
+  viewMonth = d.getMonth();
+  document.getElementById('tracker-main').style.display = 'block';
+  document.getElementById('setup-card').style.display = 'none';
+  buildMonthSelect();
+  saveData();
+  renderAll();
+}
+
+function toggleSetup() {
+  const s = document.getElementById('setup-card');
+  s.style.display = s.style.display === 'none' ? 'block' : 'none';
+}
+
+function buildMonthSelect() {
+  const sel = document.getElementById('month-select');
+  sel.innerHTML = MONTHS.map((m,i) => `<option value="${i}">${m}</option>`).join('');
+  sel.value = viewMonth;
+}
+
+function changeMonth(dir) {
+  viewMonth += dir;
+  if (viewMonth > 11) { viewMonth = 0; if (viewYear < 2027) viewYear++; }
+  if (viewMonth < 0) { viewMonth = 11; if (viewYear > 2026) viewYear--; }
+  document.getElementById('year-select').value = viewYear;
+  document.getElementById('month-select').value = viewMonth;
+  renderCalendar(); renderStats(); renderTodayBanner();
+}
+function changeYear(y) { viewYear = parseInt(y); renderCalendar(); renderStats(); }
+function changeMonthDirect(m) { viewMonth = parseInt(m); renderCalendar(); renderStats(); renderTodayBanner(); }
+function goToday() {
+  const t = new Date(); viewYear = Math.min(2027, Math.max(2026, t.getFullYear())); viewMonth = t.getMonth();
+  document.getElementById('year-select').value = viewYear;
+  document.getElementById('month-select').value = viewMonth;
+  renderAll();
+}
+
+function renderAll() { renderStats(); renderTodayBanner(); renderCalendar(); renderPhaseTips(); }
+
+function renderStats() {
+  if (!cycleData.lastPeriod) return;
+  const today = new Date(); today.setHours(0,0,0,0);
+  let nextP = new Date(cycleData.lastPeriod);
+  while (nextP <= today) nextP = new Date(nextP.getTime() + cycleData.cycleLen * 86400000);
+  const daysToNext = daysBetween(today, nextP);
+  const dayIn = getDayInCycle(today);
+  const phase = getPhase(today);
+  const ov = Math.round(cycleData.cycleLen - 14);
+  let nextOv = new Date(cycleData.lastPeriod.getTime() + ov * 86400000);
+  while (nextOv <= today) nextOv = new Date(nextOv.getTime() + cycleData.cycleLen * 86400000);
+  const daysToOv = daysBetween(today, nextOv);
+  const pi = phaseInfo[phase] || {};
+  document.getElementById('stats-grid').innerHTML = `
+    <div class="stat-card"><div class="stat-label">Day in cycle</div><div class="stat-value">Day ${dayIn}</div><div class="stat-sub">of ${cycleData.cycleLen} days</div></div>
+    <div class="stat-card"><div class="stat-label">Current phase</div><div class="stat-value" style="font-size:15px;padding-top:2px;">${pi.icon||''} ${pi.label||'—'}</div><div class="stat-sub" style="color:${pi.color||'inherit'}">${pi.fertility||''}</div></div>
+    <div class="stat-card"><div class="stat-label">Next period</div><div class="stat-value">${daysToNext} days</div><div class="stat-sub">${nextP.toLocaleDateString('en-US',{month:'short',day:'numeric'})}</div></div>
+    <div class="stat-card"><div class="stat-label">Next ovulation</div><div class="stat-value">${daysToOv} days</div><div class="stat-sub">${nextOv.toLocaleDateString('en-US',{month:'short',day:'numeric'})}</div></div>`;
+}
+
+function renderTodayBanner() {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const phase = getPhase(today); if (!phase) return;
+  const pi = phaseInfo[phase];
+  const cls = { menses:'background:var(--red-light);border:1px solid #f2b8b8;', follicular:'background:var(--teal-light);border:1px solid var(--teal-mid);', fertile:'background:#fff8e0;border:1px solid #f0d878;', ovulation:'background:var(--gold-light);border:1px solid var(--gold-mid);', luteal:'background:var(--purple-light);border:1px solid var(--purple-mid);' }[phase] || '';
+  const tc = pi.color;
+  document.getElementById('today-banner').innerHTML = `
+    <div class="phase-banner" style="${cls}margin-bottom:1rem;">
+      <div class="phase-icon-big">${pi.icon}</div>
+      <div><div class="phase-name-big" style="color:${tc}">${pi.label} — today</div><div class="phase-desc" style="color:${tc}">${pi.energy} · ${pi.fertility}</div></div>
+    </div>`;
+}
+
+function renderCalendar() {
+  document.getElementById('month-label').textContent = `${MONTHS[viewMonth]} ${viewYear}`;
+  document.getElementById('month-select').value = viewMonth;
+  document.getElementById('year-select').value = viewYear;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+  const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+  let html = WDAYS.map(d => `<div class="cal-header">${d}</div>`).join('');
+  for (let i = 0; i < firstDay; i++) html += `<div class="cal-day empty"></div>`;
+  for (let d = 1; d <= daysInMonth; d++) {
+    const date = new Date(viewYear, viewMonth, d);
+    const phase = getPhase(date) || '';
+    const isToday = date.getTime() === today.getTime();
+    const isLogged = cycleData.extraPeriods.some(ep => { const e = new Date(ep); e.setHours(0,0,0,0); return e.getTime() === date.getTime(); });
+    const pi = phaseInfo[phase] || {};
+    const icon = phase==='menses'?'🔴':phase==='ovulation'?'☀️':phase==='fertile'?'✨':'';
+    const lbl = {menses:'period',follicular:'spring',fertile:'fertile',ovulation:'ovul.',luteal:'autumn'}[phase]||'';
+    const ds = `${viewYear}-${String(viewMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    html += `<div class="cal-day ph-c-${phase}${isToday?' today':''}${isLogged?' period-logged':''}" onclick="selectDay('${ds}')">
+      <div class="dnum">${d}</div>
+      <div class="dicon">${icon}</div>
+      <div class="dlabel">${lbl}</div>
+    </div>`;
+  }
+  document.getElementById('calendar').innerHTML = html;
+  renderLogList();
+}
+
+function selectDay(ds) {
+  const date = new Date(ds); date.setHours(12,0,0,0);
+  const phase = getPhase(date);
+  const dayIn = getDayInCycle(date);
+  const pi = phaseInfo[phase] || {};
+  const sec = document.getElementById('day-detail-section');
+  sec.style.display = 'block';
+  const cls = { menses:'background:var(--red-light);border:1px solid #f2b8b8;', follicular:'background:var(--teal-light);border:1px solid var(--teal-mid);', fertile:'background:#fff8e0;border:1px solid #f0d878;', ovulation:'background:var(--gold-light);border:1px solid var(--gold-mid);', luteal:'background:var(--purple-light);border:1px solid var(--purple-mid);' }[phase] || '';
+  sec.innerHTML = `
+    <h4>${date.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})} · Day ${dayIn} of cycle</h4>
+    <div class="phase-banner" style="${cls}">
+      <div class="phase-icon-big">${pi.icon||'·'}</div>
+      <div><div class="phase-name-big" style="color:${pi.color||'inherit'}">${pi.label||'—'}</div>
+      <div class="phase-desc" style="color:${pi.color||'inherit'}">Fertility: ${pi.fertility||'—'} · Mood: ${pi.mood||'—'}</div></div>
+    </div>
+    <div class="pill-grid">${(pi.tips||[]).map(t=>`<span class="pill pill-rose">${t}</span>`).join('')}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:0.75rem;">
+      <button class="btn-outline" onclick="logPeriodStart('${ds}')">🔴 Log period start here</button>
+      <button class="btn-outline" onclick="document.getElementById('day-detail-section').style.display='none'">✕ Close</button>
+    </div>`;
+}
+
+function logPeriodStart(ds) {
+  cycleData.lastPeriod = new Date(ds); cycleData.lastPeriod.setHours(0,0,0,0);
+  if (!cycleData.extraPeriods.includes(ds)) cycleData.extraPeriods.push(ds);
+  document.getElementById('day-detail-section').style.display = 'none';
+  saveData();
+  renderAll();
+}
+
+function renderLogList() {
+  const sec = document.getElementById('log-section');
+  if (cycleData.extraPeriods.length === 0) { sec.style.display = 'none'; return; }
+  sec.style.display = 'block';
+  document.getElementById('log-list').innerHTML = cycleData.extraPeriods.map((ep,i) => {
+    const d = new Date(ep);
+    return `<div class="log-pill">${d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}<button onclick="removeLog(${i})">×</button></div>`;
+  }).join('');
+}
+
+function removeLog(i) {
+  cycleData.extraPeriods.splice(i,1);
+  if (cycleData.extraPeriods.length>0) { cycleData.lastPeriod=new Date(cycleData.extraPeriods[cycleData.extraPeriods.length-1]); cycleData.lastPeriod.setHours(0,0,0,0); }
+  renderAll();
+}
+
+function renderPhaseTips() {
+  const today = new Date();
+  const phase = getPhase(today);
+  const pi = phaseInfo[phase];
+  if (!pi) return;
+  document.getElementById('phase-tips').innerHTML = `
+    <div class="card">
+      <h3 style="font-size:16px;">💗 Caring for your ${pi.label}</h3>
+      <ul class="tip-list">${pi.tips.map(t=>`<li>${t}</li>`).join('')}</ul>
+    </div>
+    <div class="card">
+      <h3 style="font-size:16px;">🌙 Cycle wisdom to carry with you</h3>
+      <ul class="tip-list">
+        <li>Every woman's cycle is unique — track consistently for 3+ months for true accuracy</li>
+        <li>Stress, illness, travel and significant change can shift ovulation by several days</li>
+        <li>Fertile window: the 5 days before ovulation plus ovulation day itself</li>
+        <li>Cervical mucus changes — clear and stretchy like egg whites — signal peak fertility</li>
+        <li>Basal body temperature rises 0.2–0.3°C after ovulation — measure each morning before rising</li>
+        <li>This app gives estimates. For fertility planning or contraception, work with a specialist.</li>
+      </ul>
+    </div>`;
+}
+
+/* ---- BUILD CYCLE GUIDE ---- */
+function buildCycleGuide() {
+  const grid = document.getElementById('cycle-phase-grid');
+  grid.innerHTML = phases.map((p,i) => `
+    <div class="phase-card${i===0?' selected':''}" onclick="selectCyclePhase(${i}, this)">
+      <span class="phase-icon">${p.icon}</span>
+      <div class="phase-name">${p.name}</div>
+      <div class="phase-days">${p.sub}</div>
+    </div>`).join('');
+  renderCyclePhase(0);
+}
+
+function selectCyclePhase(idx, el) {
+  document.querySelectorAll('#cycle-phase-grid .phase-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  renderCyclePhase(idx);
+}
+
+function renderCyclePhase(idx) {
+  const p = phases[idx];
+  document.getElementById('cycle-phase-detail').innerHTML = `
+    <div class="detail-card">
+      <h3>${p.icon} ${p.name} — ${p.sub}</h3>
+      <div class="banner banner-gold"><div class="banner-icon">⚗️</div><div class="banner-text"><strong>Hormones:</strong> ${p.hormone} · <strong>Energy:</strong> ${p.energy}</div></div>
+      <div class="divider"></div>
+      <div class="section-label">Body signals</div>
+      <div class="pill-grid">${p.body.map(b=>`<span class="pill pill-earth">${b}</span>`).join('')}</div>
+      <div class="section-label" style="margin-top:0.75rem;">Emotional landscape</div>
+      <div class="pill-grid">${p.emotions.map(e=>`<span class="pill pill-rose">${e}</span>`).join('')}</div>
+      <div class="section-label" style="margin-top:0.75rem;">Rituals & practices</div>
+      <div class="pill-grid">${p.rituals.map(r=>`<span class="pill pill-gold">${r}</span>`).join('')}</div>
+      <div class="section-label" style="margin-top:0.75rem;">Nourishment</div>
+      <div class="pill-grid">${p.foods.map(f=>`<span class="pill pill-teal">${f}</span>`).join('')}</div>
+      <div class="banner banner-rose" style="margin-top:1rem;"><div class="banner-icon">✨</div><div class="banner-text"><em>"${p.affirmation}"</em></div></div>
+    </div>`;
+}
+
+/* ---- BUILD MOON GUIDE ---- */
+function buildMoonGuide() {
+  document.getElementById('moon-grid').innerHTML = moons.map((m,i) => `
+    <div class="moon-card${i===0?' selected':''}" onclick="selectMoon(${i}, this)">
+      <span class="moon-icon">${m.icon}</span>
+      <div class="moon-label">${m.name}</div>
+      <div class="moon-sub">${m.sub.split('·')[1]?.trim()||''}</div>
+    </div>`).join('');
+  renderMoon(0);
+}
+
+function selectMoon(idx, el) {
+  document.querySelectorAll('#moon-grid .moon-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  renderMoon(idx);
+}
+
+function renderMoon(idx) {
+  const m = moons[idx];
+  document.getElementById('moon-detail').innerHTML = `
+    <div class="detail-card">
+      <h3>${m.icon} ${m.name} — ${m.sub}</h3>
+      <div class="banner banner-rose"><div class="banner-icon">🌸</div><div class="banner-text"><strong>Cycle mirror:</strong> ${m.cycle}</div></div>
+      <div style="margin:0.75rem 0 0.5rem;font-size:13px;color:var(--text-mid);">Energy: <em>${m.energy}</em></div>
+      <div class="divider"></div>
+      <div class="section-label">Themes of this phase</div>
+      <div class="pill-grid">${m.themes.map(t=>`<span class="pill pill-gold">${t}</span>`).join('')}</div>
+      <div class="banner banner-gold" style="margin-top:1rem;"><div class="banner-icon">🕯️</div><div class="banner-text"><strong>Ritual:</strong> ${m.ritual}</div></div>
+      <div class="section-label" style="margin-top:0.75rem;">Body resonance</div>
+      <p style="font-size:13px;color:var(--text-mid);line-height:1.7;margin-bottom:1rem;">${m.body}</p>
+      <div class="banner banner-rose"><div class="banner-icon">✨</div><div class="banner-text"><em>"${m.affirmation}"</em></div></div>
+    </div>`;
+}
+
+/* ---- BUILD PREGNANCY ---- */
+function buildPregnancy() {
+  const g = [[1,3,5,7,9,11,13],[14,16,18,20,22,24,26],[27,30,32,34,36,38,40,41,42]];
+  const ids = ['wp1','wp2','wp3'];
+  g.forEach((weeks, gi) => {
+    const c = document.getElementById(ids[gi]);
+    weeks.forEach(w => {
+      const btn = document.createElement('button');
+      btn.className = 'week-btn';
+      btn.textContent = w;
+      btn.onclick = () => selectWeek(w, btn);
+      c.appendChild(btn);
+    });
+  });
+}
+
+function selectWeek(w, el) {
+  document.querySelectorAll('.week-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  const keys = Object.keys(pregData).map(Number).sort((a,b)=>a-b);
+  const key = [...keys].reverse().find(k=>k<=w) || keys[0];
+  const d = pregData[key];
+  const lunarMsg = LUNAR_PREGNANCY[w] || LUNAR_PREGNANCY[key] || d.moon;
+  const today = new Date();
+  const lunarNow = getLunarPhase(today);
+  document.getElementById('pregnancy-detail').innerHTML = `
+    <div class="detail-card">
+      <h3>${d.icon} ${d.title}</h3>
+      <p style="font-size:14px;color:var(--text-mid);line-height:1.8;margin-bottom:1rem;">${d.body}</p>
+      <div class="banner banner-gold"><div class="banner-icon">🌙</div><div class="banner-text"><strong>Lunar resonance — week ${w}:</strong><br><em>${lunarMsg}</em></div></div>
+      <div style="margin-top:0.75rem;" class="banner" style="background:var(--purple-light);border:1px solid var(--purple-mid);">
+        <div style="background:var(--purple-light);border:1px solid var(--purple-mid);border-radius:12px;padding:0.9rem 1.1rem;display:flex;gap:12px;align-items:flex-start;">
+          <div style="font-size:20px;flex-shrink:0;">${lunarNow.icon}</div>
+          <div style="font-size:13px;color:var(--text);line-height:1.6;"><strong>Moon right now:</strong> ${lunarNow.name}<br><em>${lunarNow.energy}</em></div>
+        </div>
+      </div>
+      <div class="section-label" style="margin-top:1rem;">Care & wisdom for this week</div>
+      <div class="pill-grid">${d.tips.map(t=>`<span class="pill pill-rose">${t}</span>`).join('')}</div>
+    </div>`;
+}
+
+/* ---- MONTH SELECT ---- */
+function initMonthSelect() {
+  const sel = document.getElementById('month-select');
+  if (sel && sel.options.length === 0) {
+    MONTHS.forEach((m,i) => { const o = document.createElement('option'); o.value=i; o.textContent=m; sel.appendChild(o); });
+    sel.value = viewMonth;
+  }
+}
+
+/* ---- PREGNANCY TRACKER ---- */
+const LUNAR_CYCLE = 29.530588;
+const KNOWN_NEW_MOON = new Date('2000-01-06T18:14:00Z');
+
+function getLunarPhase(date) {
+  const diff = (date - KNOWN_NEW_MOON) / (1000 * 60 * 60 * 24);
+  const pos = ((diff % LUNAR_CYCLE) + LUNAR_CYCLE) % LUNAR_CYCLE;
+  if (pos < 1.85)  return { name: 'New Moon',      icon: '🌑', energy: 'New beginnings, planting seeds, deep rest', color: '#3d1c10', bg: '#f5e6dc' };
+  if (pos < 7.38)  return { name: 'Waxing Crescent',icon: '🌒', energy: 'Growing energy, first steps, gentle courage', color: '#5c3d28', bg: '#fdf5e8' };
+  if (pos < 9.22)  return { name: 'First Quarter',  icon: '🌓', energy: 'Action, decision, rising momentum', color: '#0f5c40', bg: 'var(--teal-light)' };
+  if (pos < 14.76) return { name: 'Waxing Gibbous', icon: '🌔', energy: 'Refinement, preparation, trust the process', color: '#7a5a00', bg: '#fff8e0' };
+  if (pos < 16.61) return { name: 'Full Moon',       icon: '🌕', energy: 'Peak illumination, heightened emotion, full presence', color: '#6b4200', bg: 'var(--gold-light)' };
+  if (pos < 22.15) return { name: 'Waning Gibbous',  icon: '🌖', energy: 'Gratitude, sharing, integration', color: '#4a2880', bg: 'var(--purple-light)' };
+  if (pos < 24.0)  return { name: 'Last Quarter',    icon: '🌗', energy: 'Release, forgiveness, letting go', color: '#4a2880', bg: 'var(--purple-light)' };
+  if (pos < 29.53) return { name: 'Waning Crescent', icon: '🌘', energy: 'Rest, surrender, prepare for renewal', color: '#3d1c10', bg: '#f5e6dc' };
+  return { name: 'New Moon', icon: '🌑', energy: 'New beginnings, deep rest', color: '#3d1c10', bg: '#f5e6dc' };
+}
+
+const LUNAR_PREGNANCY = {
+  1:  'New Moon — invisible beginnings. Life stirs in the dark, unseen and sacred.',
+  2:  'Waxing Crescent — the first spark of creation takes its first breath.',
+  3:  'First Quarter — the first heartbeat mirrors the lunar pulse.',
+  4:  'Waxing Gibbous — your body quietly prepares for what is coming.',
+  5:  'Full Moon — the embryo reaches its first threshold of light.',
+  6:  'Waning Gibbous — deep integration. The body builds its inner universe.',
+  7:  'Last Quarter — releasing the old self to make space for the mother.',
+  8:  'Waning Crescent — rest and surrender. The foundation is being laid.',
+  9:  'New Moon — a second lunar cycle begins. All organs now present.',
+  10: 'Waxing Crescent — tiny fingers and toes reach toward the light.',
+  11: 'First Quarter — risk diminishes. The visible journey begins.',
+  12: 'Waxing Gibbous — energy rises as the first trimester nears its end.',
+  13: 'Full Moon — the golden season begins. You step into your radiance.',
+  14: 'Waning Gibbous — gratitude for what has been built in the hidden months.',
+  15: 'Last Quarter — releasing fear. Trusting the body\'s ancient knowing.',
+  16: 'Waning Crescent — baby hears your voice for the first time.',
+  17: 'New Moon — the first flutter of movement. Life announces itself.',
+  18: 'Waxing Crescent — your bond deepens with every sensation.',
+  19: 'First Quarter — halfway approaches. You are in the fullness of creation.',
+  20: 'Full Moon — the anatomy scan reveals what has been growing in the sacred dark.',
+  21: 'Waning Gibbous — baby now has a sleep and wake cycle, mirroring the moon.',
+  22: 'Last Quarter — viability threshold approaches. Deep trust is called for.',
+  23: 'Waning Crescent — rest and nourishment as the body does its greatest work.',
+  24: 'New Moon — viability reached. A profound and emotional threshold.',
+  25: 'Waxing Crescent — baby\'s eyes begin to open toward the light.',
+  26: 'First Quarter — the third trimester beckons. Prepare your nest.',
+  27: 'Waxing Gibbous — inner autumn begins. Slow down and receive.',
+  28: 'Full Moon — heightened emotion, vivid dreams, and deep intuition.',
+  29: 'Waning Gibbous — integration and preparation deepen.',
+  30: 'Last Quarter — release fear about birth. Your body knows the way.',
+  31: 'Waning Crescent — rest more than ever. The great work is near.',
+  32: 'New Moon — a new lunar cycle of preparation begins.',
+  33: 'Waxing Crescent — lungs nearly ready. Every day is a gift.',
+  34: 'First Quarter — full term approaches. The final preparations.',
+  35: 'Waxing Gibbous — baby drops. You can breathe — and feel the threshold.',
+  36: 'Full Moon — peak readiness. You stand at the edge of the known world.',
+  37: 'Waning Gibbous — full term. Surrender is the greatest strength.',
+  38: 'Last Quarter — releasing into birth. The ancient wisdom activates.',
+  39: 'Waning Crescent — the darkest hour before the greatest dawn.',
+  40: 'New Moon — the threshold of birth. The greatest new beginning awaits.',
+  41: 'Waxing Crescent — patient, trusting, sacred. Your baby chooses their moment.',
+  42: 'First Quarter — the very edge. Birth is coming. It always comes.',
+};
+
+function setupPregnancy() {
+  const lmpVal = document.getElementById('preg-lmp').value;
+  if (!lmpVal) { alert('Please enter the first day of your last period.'); return; }
+  const lmp = new Date(lmpVal); lmp.setHours(0,0,0,0);
+  document.getElementById('preg-setup-card').style.display = 'none';
+  document.getElementById('preg-tracker-main').style.display = 'block';
+  localStorage.setItem('flg_preg_lmp', lmpVal);
+  renderPregTracker(lmp);
+}
+
+function renderPregTracker(lmp) {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const daysPreg = Math.floor((today - lmp) / 86400000);
+  const weeksPreg = Math.max(0, Math.floor(daysPreg / 7));
+  const daysExtra = Math.max(0, daysPreg % 7);
+  const due = new Date(lmp.getTime() + 280 * 86400000);
+  const daysLeft = Math.ceil((due - today) / 86400000);
+  const pct = Math.min(100, Math.max(0, Math.round((weeksPreg / 40) * 100)));
+  const lunarToday = getLunarPhase(today);
+  const trimester = weeksPreg <= 13 ? '1st trimester' : weeksPreg <= 26 ? '2nd trimester' : '3rd trimester';
+
+  document.getElementById('preg-stats').innerHTML = `
+    <div class="stat-card"><div class="stat-label">Gestational age</div><div class="stat-value">${weeksPreg}w ${daysExtra}d</div><div class="stat-sub">${trimester}</div></div>
+    <div class="stat-card"><div class="stat-label">Due date</div><div class="stat-value" style="font-size:15px;padding-top:2px;">${due.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</div><div class="stat-sub">${daysLeft > 0 ? daysLeft+' days to go' : daysLeft === 0 ? 'Today is your due date!' : 'Past due date'}</div></div>
+    <div class="stat-card"><div class="stat-label">Progress</div><div class="stat-value">${pct}%</div><div class="stat-sub">of 40 weeks</div></div>
+    <div class="stat-card"><div class="stat-label">Moon today</div><div class="stat-value" style="font-size:18px;">${lunarToday.icon} <span style="font-size:13px;">${lunarToday.name}</span></div><div class="stat-sub" style="color:${lunarToday.color}">${lunarToday.energy.split(',')[0]}</div></div>`;
+
+  document.getElementById('preg-progress-bar').innerHTML = `
+    <div style="font-size:12px;color:var(--text-light);margin-bottom:4px;">Pregnancy progress — week ${weeksPreg} of 40</div>
+    <div class="preg-progress-wrap"><div class="preg-progress-fill" style="width:${pct}%"></div></div>
+    <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-light);margin-top:3px;"><span>Week 1</span><span>· 13 ·</span><span>· 26 ·</span><span>Week 40</span></div>`;
+
+  const lunarWeek = weeksPreg > 0 && weeksPreg <= 42 ? LUNAR_PREGNANCY[weeksPreg] : null;
+  document.getElementById('preg-moon-today').innerHTML = `
+    <div class="banner banner-gold">
+      <div class="banner-icon">${lunarToday.icon}</div>
+      <div class="banner-text"><strong>Lunar energy this week:</strong> ${lunarToday.name} — ${lunarToday.energy}${lunarWeek ? '<br><em style="margin-top:4px;display:block;">' + lunarWeek + '</em>' : ''}</div>
+    </div>`;
+
+  // Highlight current week button
+  document.querySelectorAll('.week-btn').forEach(b => {
+    b.classList.remove('preg-week-highlight');
+    if (parseInt(b.textContent) === weeksPreg) b.classList.add('preg-week-highlight');
+  });
+
+  // Auto-select current week in guide
+  if (weeksPreg >= 1 && weeksPreg <= 42) {
+    const keys = Object.keys(pregData).map(Number).sort((a,b)=>a-b);
+    const key = [...keys].reverse().find(k=>k<=weeksPreg) || keys[0];
+    const matchBtn = Array.from(document.querySelectorAll('.week-btn')).find(b=>parseInt(b.textContent)===key);
+    if (matchBtn) selectWeek(parseInt(matchBtn.textContent), matchBtn);
+  }
+}
+
+/* ---- LOCAL STORAGE ---- */
+function saveData() {
+  try {
+    localStorage.setItem('flg_cycle', JSON.stringify(cycleData));
+    localStorage.setItem('flg_preg_lmp', document.getElementById('preg-lmp')?.value || '');
+  } catch(e) {}
+}
+
+function loadData() {
+  try {
+    const cd = localStorage.getItem('flg_cycle');
+    if (cd) {
+      const parsed = JSON.parse(cd);
+      if (parsed.lastPeriod) parsed.lastPeriod = new Date(parsed.lastPeriod);
+      cycleData = parsed;
+    }
+    const lmp = localStorage.getItem('flg_preg_lmp');
+    if (lmp && document.getElementById('preg-lmp')) {
+      document.getElementById('preg-lmp').value = lmp;
+    }
+  } catch(e) {}
+}
+
+function exportData() {
+  const data = {
+    cycle: { ...cycleData, lastPeriod: cycleData.lastPeriod ? cycleData.lastPeriod.toISOString() : null },
+    pregLmp: document.getElementById('preg-lmp')?.value || '',
+    exportedAt: new Date().toISOString(),
+    app: 'The Feminine Lunar Guide'
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'lunar-guide-my-data.json';
+  a.click();
+  toggleDataMenu();
+}
+
+function importData(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (data.cycle) {
+        if (data.cycle.lastPeriod) data.cycle.lastPeriod = new Date(data.cycle.lastPeriod);
+        cycleData = data.cycle;
+      }
+      if (data.pregLmp && document.getElementById('preg-lmp')) {
+        document.getElementById('preg-lmp').value = data.pregLmp;
+      }
+      saveData();
+      if (cycleData.lastPeriod) {
+        document.getElementById('tracker-main').style.display = 'block';
+        document.getElementById('setup-card').style.display = 'none';
+        buildMonthSelect(); renderAll();
+      }
+      if (data.pregLmp) {
+        document.getElementById('preg-setup-card').style.display = 'none';
+        document.getElementById('preg-tracker-main').style.display = 'block';
+        renderPregTracker(new Date(data.pregLmp));
+      }
+      toggleDataMenu();
+      alert('✅ Your data has been restored successfully!');
+    } catch(err) { alert('Could not read file. Please use a valid exported file.'); }
+  };
+  reader.readAsText(file);
+}
+
+function toggleDataMenu() {
+  const m = document.getElementById('data-menu');
+  m.style.display = m.style.display === 'none' ? 'block' : 'none';
+}
+
+/* ---- AI CHAT ---- */
+let chatHistory = [];
+
+async function sendChat() {
+  const input = document.getElementById('chat-input');
+  const msg = input.value.trim();
+  if (!msg) return;
+  input.value = '';
+
+  addChatMsg('user', msg);
+  chatHistory.push({ role: 'user', content: msg });
+
+  const typingId = addTyping();
+
+  const context = cycleData.lastPeriod ? `The user's last period started on ${cycleData.lastPeriod.toLocaleDateString('en-US')}. Their cycle length is ${cycleData.cycleLen} days.` : '';
+  const pregLmp = document.getElementById('preg-lmp')?.value;
+  const pregContext = pregLmp ? ` They are pregnant with LMP ${pregLmp}.` : '';
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: `You are Luna, a warm, wise, and knowledgeable feminine health AI companion inside a digital wellness app called The Feminine Lunar Guide. You specialize in:
+- Menstrual cycle phases (menstruation, follicular, ovulation, luteal)
+- Fertility awareness and cycle tracking
+- Pregnancy week by week (1–42 weeks)
+- Lunar cycles and their connection to feminine rhythms
+- Feminine wellbeing, nutrition, emotional health, and holistic self-care
+
+Your tone is poetic, warm, and deeply respectful — like a wise elder sister or a knowledgeable doula. You speak with depth and gentleness. You always remind users that you are an AI and not a substitute for medical advice, but you do so softly and only when relevant.
+
+${context}${pregContext}
+
+Keep responses concise (3–5 paragraphs max), warm, and actionable. Use occasional line breaks for readability.`,
+        messages: chatHistory.slice(-10)
+      })
+    });
+    const data = await res.json();
+    removeTyping(typingId);
+    const reply = data.content?.[0]?.text || "I'm here with you. Could you rephrase your question, dear?";
+    addChatMsg('luna', reply);
+    chatHistory.push({ role: 'assistant', content: reply });
+  } catch(err) {
+    removeTyping(typingId);
+    addChatMsg('luna', 'I seem to have lost connection for a moment. Please check your internet and try again. 🌙');
+  }
+}
+
+function addChatMsg(role, text) {
+  const box = document.getElementById('chat-box');
+  const div = document.createElement('div');
+  div.className = `chat-msg ${role === 'user' ? 'user-msg' : 'luna-msg'}`;
+  div.innerHTML = role === 'user'
+    ? `<div class="chat-avatar" style="background:var(--purple-light);border-color:var(--purple-mid);">🌸</div><div class="chat-bubble user-bubble">${text}</div>`
+    : `<div class="chat-avatar">🌙</div><div class="chat-bubble luna-bubble">${text.replace(/\n/g,'<br>')}</div>`;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function addTyping() {
+  const box = document.getElementById('chat-box');
+  const id = 'typing-' + Date.now();
+  const div = document.createElement('div');
+  div.className = 'chat-msg luna-msg'; div.id = id;
+  div.innerHTML = `<div class="chat-avatar">🌙</div><div class="chat-bubble luna-bubble"><div class="chat-typing"><span></span><span></span><span></span></div></div>`;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+  return id;
+}
+
+function removeTyping(id) {
+  const el = document.getElementById(id);
+  if (el) el.remove();
+}
+
+
+
+/* ---- LOGIN ---- */
+function doLogin() {
+  const val = document.getElementById('login-input').value.trim().toUpperCase();
+  if (val === 'LUNAR2026') {
+    document.getElementById('login-screen').classList.add('hidden');
+    sessionStorage.setItem('flg_auth', '1');
+  } else {
+    const err = document.getElementById('login-error');
+    err.textContent = 'Incorrect access code. Please try again.';
+    document.getElementById('login-input').value = '';
+    document.getElementById('login-input').focus();
+    setTimeout(() => { err.textContent = ''; }, 3000);
+  }
+}
+if (sessionStorage.getItem('flg_auth') === '1') {
+  document.getElementById('login-screen').classList.add('hidden');
+}
+
+/* ---- INIT ---- */
+buildCycleGuide();
+buildMoonGuide();
+buildPregnancy();
+initMonthSelect();
+loadData();
+
+const td = new Date();
+const defDate = `${td.getFullYear()}-${String(td.getMonth()+1).padStart(2,'0')}-${String(td.getDate()).padStart(2,'0')}`;
+const lpInput = document.getElementById('last-period');
+if (lpInput && !lpInput.value) lpInput.value = defDate;
+
+if (cycleData.lastPeriod) {
+  viewYear = Math.min(2027, Math.max(2026, cycleData.lastPeriod.getFullYear()));
+  viewMonth = cycleData.lastPeriod.getMonth();
+  document.getElementById('tracker-main').style.display = 'block';
+  document.getElementById('setup-card').style.display = 'none';
+  buildMonthSelect(); renderAll();
+}
+const savedLmp = localStorage.getItem('flg_preg_lmp');
+if (savedLmp) {
+  const pregLmpInput = document.getElementById('preg-lmp');
+  if (pregLmpInput) pregLmpInput.value = savedLmp;
+  document.getElementById('preg-setup-card').style.display = 'none';
+  document.getElementById('preg-tracker-main').style.display = 'block';
+  renderPregTracker(new Date(savedLmp));
+}
+</script>
+
+<!-- PWA INSTALL BANNER -->
+<div id="pwa-banner" style="display:none;position:fixed;bottom:0;left:0;right:0;background:#3d1c10;padding:14px 20px;z-index:9000;display:none;align-items:center;gap:12px;box-shadow:0 -4px 20px rgba(0,0,0,0.3);">
+  <span style="font-size:28px;">🌙</span>
+  <div style="flex:1;">
+    <div style="font-size:14px;font-weight:bold;color:#fdf8f2;">Install Lunar Guide</div>
+    <div style="font-size:12px;color:rgba(253,248,242,0.7);">Add to your home screen for quick access</div>
+  </div>
+  <button onclick="installPWA()" style="padding:8px 18px;border-radius:20px;border:none;background:var(--gold);color:#3d1c10;font-size:13px;font-weight:bold;cursor:pointer;font-family:'Georgia',serif;">Install</button>
+  <button onclick="document.getElementById('pwa-banner').style.display='none'" style="background:none;border:none;color:rgba(253,248,242,0.6);font-size:20px;cursor:pointer;padding:4px;">×</button>
+</div>
+
+<script>
+// PWA Install
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  const banner = document.getElementById('pwa-banner');
+  banner.style.display = 'flex';
+});
+
+function installPWA() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(() => {
+      deferredPrompt = null;
+      document.getElementById('pwa-banner').style.display = 'none';
+    });
+  }
+}
+
+window.addEventListener('appinstalled', () => {
+  document.getElementById('pwa-banner').style.display = 'none';
+});
+
+// Service Worker
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    const swCode = `
+const CACHE = 'lunar-guide-v1';
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html'])));
+});
+self.addEventListener('fetch', e => {
+  e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
+});
+    `;
+    const blob = new Blob([swCode], { type: 'application/javascript' });
+    const swUrl = URL.createObjectURL(blob);
+    navigator.serviceWorker.register(swUrl).catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
